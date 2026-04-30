@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaBookmark, FaTrash, FaRoad, FaChartPie, FaLightbulb, FaBell, FaUser, FaEdit } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { userAPI } from '../services/api';
 
-const Dashboard = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('saved');
   const [savedCareers] = useState([
     {
@@ -32,15 +34,54 @@ const Dashboard = () => {
       status: 'exploring'
     }
   ]);
-
-  const [userProfile] = useState({
-    name: 'Student User',
-    email: 'student@example.com',
-    educationLevel: 'Graduation',
-    stream: 'B.Tech - Computer Science',
-    interests: ['Technology', 'Problem Solving', 'Innovation'],
-    skills: ['Programming', 'Analytical Thinking', 'Communication']
+  const [userProfile, setUserProfile] = useState({
+    name: 'Loading...',
+    email: '',
+    educationLevel: '',
+    stream: '',
+    interests: [],
+    skills: []
   });
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      // Try to load from session storage first
+      const cachedProfile = sessionStorage.getItem('userProfile');
+      if (cachedProfile) {
+        setUserProfile(JSON.parse(cachedProfile));
+        return;
+      }
+
+      try {
+        const res = await userAPI.getProfile();
+        if (res.data?.success) {
+          const profileData = res.data.data;
+          const formattedProfile = {
+            name: profileData.name || 'User',
+            email: profileData.email || '',
+            educationLevel: profileData.educationLevel || 'Not Specified',
+            stream: profileData.stream || 'Not Specified',
+            interests: profileData.interests?.length ? profileData.interests : ['Technology', 'Problem Solving', 'Innovation'],
+            skills: profileData.skills?.length ? profileData.skills : ['Programming', 'Analytical Thinking', 'Communication']
+          };
+          setUserProfile(formattedProfile);
+          // Store in session storage
+          sessionStorage.setItem('userProfile', JSON.stringify(formattedProfile));
+        }
+      } catch (err) {
+        console.error('Failed to fetch profile:', err);
+        if (err.response?.status === 401) {
+          navigate('/register');
+        }
+      }
+    };
+    
+    if (localStorage.getItem('token')) {
+      fetchProfile();
+    } else {
+      navigate('/register');
+    }
+  }, [navigate]);
 
   const [recentActivity] = useState([
     { type: 'search', text: 'Searched for "Machine Learning careers"', time: '2 hours ago' },
@@ -95,7 +136,9 @@ const Dashboard = () => {
               </div>
               
               <div className="mt-4 flex justify-between items-center">
-                <button className="flex items-center text-primary-600 hover:text-primary-700 text-sm font-medium">
+                <button 
+                  onClick={() => navigate(`/roadmap/${career.id}`)}
+                  className="flex items-center text-primary-600 hover:text-primary-700 text-sm font-medium">
                   <FaRoad className="mr-2" /> View Roadmap
                 </button>
                 <div className="flex space-x-2">
