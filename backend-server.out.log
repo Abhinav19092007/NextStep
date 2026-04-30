@@ -10,3 +10,4 @@ Environment: development
 2026-04-30T13:43:43.837Z - GET /api/health
 2026-04-30T13:47:52.746Z - GET /api/health
 2026-04-30T13:48:06.618Z - GET /api/health
+2026-04-30T15:46:13.176Z - POST /api/users/register
