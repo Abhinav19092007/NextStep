@@ -3,6 +3,7 @@ import { FaBookmark, FaTrash, FaRoad, FaChartPie, FaLightbulb, FaBell, FaUser, F
 import { useNavigate } from 'react-router-dom';
 import { userAPI } from '../services/api';
 
+const Dashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('saved');
   const [savedCareers] = useState([
